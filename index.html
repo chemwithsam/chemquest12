@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChemQuest 12 – Electrochemistry</title>
+<style>
+:root{--bg:#f6f8fb;--card:#ffffff;--ink:#1b2430;--muted:#5d6b7c;--line:#dde3ec;--brand:#0f766e;--brand2:#14b8a6;--accent:#f59e0b;--good:#15803d;--goodbg:#dcfce7;--bad:#b91c1c;--badbg:#fee2e2;--box:#eef6f5}
+@media (prefers-color-scheme:dark){:root{--bg:#0e141b;--card:#17202b;--ink:#e8eef5;--muted:#9aa8b8;--line:#2a3745;--brand:#2dd4bf;--brand2:#14b8a6;--accent:#fbbf24;--good:#4ade80;--goodbg:#14301f;--bad:#f87171;--badbg:#3a1a1a;--box:#112a2a}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+header{background:linear-gradient(135deg,#0f766e,#115e59);color:#fff;padding:16px}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+header .wrap{padding:0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+h1{font-size:1.25rem;margin:0}
+h1 small{display:block;font-weight:400;opacity:.85;font-size:.8rem}
+.stats{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chip{background:rgba(255,255,255,.18);padding:4px 10px;border-radius:999px;font-size:.85rem}
+.badge{font-size:1.2rem;filter:grayscale(1);opacity:.4;cursor:help}
+.badge.on{filter:none;opacity:1}
+nav{position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--line);z-index:5}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;padding:6px 16px}
+nav button{border:0;background:none;color:var(--muted);padding:10px 14px;font-size:.95rem;border-radius:8px;cursor:pointer;white-space:nowrap}
+nav button.active{background:var(--box);color:var(--brand);font-weight:600}
+main{padding:18px 0 60px}
+.panel{display:none}.panel.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+details.card summary{cursor:pointer;font-weight:600;font-size:1.02rem}
+details.card[open] summary{margin-bottom:10px}
+.formula{background:var(--box);border-left:4px solid var(--brand);padding:8px 12px;border-radius:6px;margin:8px 0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92rem;overflow-x:auto}
+.tip{background:#fffbeb;color:#78350f;border-left:4px solid var(--accent);padding:8px 12px;border-radius:6px;margin:8px 0;font-size:.92rem}
+@media (prefers-color-scheme:dark){.tip{background:#3a2e10;color:#fde68a}}
+button.primary{background:var(--brand);color:#fff;border:0;padding:10px 18px;border-radius:10px;font-size:1rem;cursor:pointer}
+@media (prefers-color-scheme:dark){button.primary{color:#04201d}}
+button.primary:disabled{opacity:.5;cursor:default}
+.opt{display:block;width:100%;text-align:left;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;font-size:1rem;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--brand)}
+.opt.right{border-color:var(--good);background:var(--goodbg)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.fb{margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--box);font-size:.95rem}
+.meta{display:flex;justify-content:space-between;color:var(--muted);font-size:.85rem;margin-bottom:6px}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:12px}
+.bar i{display:block;height:100%;background:var(--brand2);width:0;transition:width .3s}
+.slider-row{margin:14px 0}
+.slider-row label{display:flex;justify-content:space-between;font-weight:600}
+input[type=range]{width:100%;accent-color:var(--brand)}
+.gauge{height:26px;background:var(--line);border-radius:99px;overflow:hidden;position:relative}
+.gauge i{display:block;height:100%;background:linear-gradient(90deg,#f59e0b,#14b8a6);width:50%;transition:width .15s}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.read{background:var(--box);border-radius:10px;padding:10px;text-align:center}
+.read b{display:block;font-size:1.25rem;color:var(--brand)}
+.read span{font-size:.8rem;color:var(--muted)}
+.metal{display:inline-block;width:46%;min-width:130px;margin:1.5%;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:14px 8px;text-align:center;font-size:1rem;cursor:pointer;vertical-align:top}
+.metal:hover:not(:disabled){border-color:var(--brand)}
+.metal.right{border-color:var(--good);background:var(--goodbg)}
+.metal.wrong{border-color:var(--bad);background:var(--badbg)}
+.metal strong{display:block;font-size:1.4rem}
+.metal span{color:var(--muted);font-size:.85rem}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(80px);background:#111;color:#fff;padding:10px 18px;border-radius:999px;transition:transform .3s;z-index:20;font-size:.95rem}
+#toast.show{transform:translateX(-50%) translateY(0)}
+footer{text-align:center;color:var(--muted);font-size:.8rem;padding:20px 16px}
+svg text{fill:var(--ink);font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>⚡ ChemQuest 12<small>Class 12 Chemistry · Electrochemistry · Board exam prep</small></h1>
+    <div class="stats">
+      <span class="chip" id="lvl">Level 1</span>
+      <span class="chip" id="xp">0 XP</span>
+      <span id="badges"></span>
+    </div>
+  </div>
+</header>
+<nav><div class="wrap">
+  <button class="active" data-tab="learn">📖 Learn</button>
+  <button data-tab="lab">🔬 Nernst Lab</button>
+  <button data-tab="quiz">📝 Quiz</button>
+  <button data-tab="game">🎮 Cell Builder</button>
+</div></nav>
+
+<main><div class="wrap">
+
+<!-- LEARN -->
+<section id="learn" class="panel active">
+  <div class="card"><b>How to use this:</b> read a topic (about 1 minute each), play with the Nernst Lab, then test yourself in the Quiz and the Cell Builder game. Earn XP and badges as you go.</div>
+
+  <details class="card" open><summary>1. Galvanic vs electrolytic cells</summary>
+    <p><b>Galvanic (Daniell) cell:</b> a spontaneous redox reaction produces electrical energy. <b>Electrolytic cell:</b> electrical energy forces a non-spontaneous reaction.</p>
+    <p>In both cells: <b>oxidation at the anode, reduction at the cathode</b> (remember “AN OX, RED CAT”). Electrons flow from anode to cathode in the external wire.</p>
+    <div class="formula">Daniell cell: Zn(s) | Zn²⁺(aq) || Cu²⁺(aq) | Cu(s)<br>Anode: Zn → Zn²⁺ + 2e⁻ &nbsp;&nbsp; Cathode: Cu²⁺ + 2e⁻ → Cu</div>
+    <div class="tip"><b>Sign trap:</b> anode is negative and cathode is positive in a galvanic cell. In an electrolytic cell the polarities are reversed, but oxidation is still at the anode.</div>
+  </details>
+
+  <details class="card"><summary>2. Electrode potential and E°cell</summary>
+    <p>Standard electrode potentials are tabulated as <b>reduction potentials</b>. A higher E° means a stronger tendency to be reduced.</p>
+    <div class="formula">E°cell = E°(cathode) − E°(anode)<br>Spontaneous if E°cell &gt; 0</div>
+    <div class="formula">Example: E°(Cu²⁺/Cu) = +0.34 V, E°(Zn²⁺/Zn) = −0.76 V<br>E°cell = 0.34 − (−0.76) = 1.10 V</div>
+    <div class="tip"><b>Common mistake:</b> adding the two potentials, or flipping the sign of the cathode. Never multiply E° by the number of electrons: E° is an intensive property.</div>
+  </details>
+
+  <details class="card"><summary>3. Nernst equation, ΔG and equilibrium</summary>
+    <div class="formula">Ecell = E°cell − (0.059 / n) log Q &nbsp;(at 298 K)<br>Q = [products] / [reactants] (ions only; solids are 1)</div>
+    <div class="formula">ΔG° = −nFE°cell &nbsp;&nbsp; F = 96500 C mol⁻¹<br>ΔG° = −RT ln K &nbsp;⇒&nbsp; log K = nE°cell / 0.059</div>
+    <p>When the cell runs, Q grows and Ecell falls. At equilibrium <b>Ecell = 0, ΔG = 0 and Q = K</b>: the battery is “dead”.</p>
+    <div class="tip">Try the <b>Nernst Lab</b> tab to see this happen with sliders.</div>
+  </details>
+
+  <details class="card"><summary>4. Conductance of electrolytic solutions</summary>
+    <div class="formula">κ = (1/R)(l/A) &nbsp; unit: S cm⁻¹ or S m⁻¹<br>Λm = κ × 1000 / M &nbsp; unit: S cm² mol⁻¹ (κ in S cm⁻¹, M in mol L⁻¹)</div>
+    <p><b>On dilution:</b> κ decreases (fewer ions per unit volume) but Λm increases (more dissociation, less inter-ionic attraction).</p>
+    <div class="formula">Strong electrolytes: Λm = Λ°m − A√c (Debye–Hückel–Onsager)<br>Kohlrausch law: Λ°m = λ°(cation) + λ°(anion)<br>Weak electrolytes: α = Λm / Λ°m</div>
+    <div class="tip"><b>Board favourite:</b> find Λ°m of a weak electrolyte (e.g. acetic acid) from the Λ°m of three strong electrolytes using Kohlrausch's law.</div>
+  </details>
+
+  <details class="card"><summary>5. Electrolysis and Faraday's laws</summary>
+    <div class="formula">Q = I × t (coulombs)<br>Moles of electrons = Q / 96500<br>Mass deposited = (Q / (n × 96500)) × M</div>
+    <p>Which species is discharged depends on potentials. In aqueous NaCl: H₂ forms at the cathode, Cl₂ at the anode, and NaOH builds up in solution.</p>
+    <div class="tip"><b>Method:</b> Q → moles of e⁻ → moles of product (use the half-reaction) → mass. This works for every Faraday problem.</div>
+  </details>
+
+  <details class="card"><summary>6. Batteries, fuel cells and corrosion</summary>
+    <p><b>Primary cells</b> (dry cell, mercury cell) cannot be recharged. <b>Secondary cells</b> can be (lead storage, Ni–Cd).</p>
+    <div class="formula">Lead storage, discharge:<br>Pb + PbO₂ + 2H₂SO₄ → 2PbSO₄ + 2H₂O<br>H₂SO₄ is used up, so the density of the electrolyte falls.</div>
+    <p><b>Fuel cell (H₂–O₂):</b> reactants are supplied continuously, so it makes electricity without storing the reactants. It is more efficient than burning fuel and is non-polluting.</p>
+    <p><b>Rusting</b> is an electrochemical process: iron acts as the anode (Fe → Fe²⁺ + 2e⁻). <b>Sacrificial protection</b> uses a more reactive metal such as zinc, which corrodes instead.</p>
+  </details>
+</section>
+
+<!-- LAB -->
+<section id="lab" class="panel">
+  <div class="card">
+    <b>Daniell cell: Nernst Lab</b><br>
+    <span style="color:var(--muted)">Zn | Zn²⁺(x M) || Cu²⁺(y M) | Cu, E° = 1.10 V, n = 2, T = 298 K</span>
+    <svg viewBox="0 0 400 130" width="100%" role="img" aria-label="Two beakers showing zinc and copper ion concentration" style="margin-top:8px">
+      <rect x="40" y="30" width="130" height="85" rx="8" id="bz" fill="#94a3b8" stroke="#64748b" stroke-width="2"/>
+      <rect x="230" y="30" width="130" height="85" rx="8" id="bc" fill="#38bdf8" stroke="#0284c7" stroke-width="2"/>
+      <rect x="95" y="14" width="10" height="80" fill="#64748b"/>
+      <rect x="295" y="14" width="10" height="80" fill="#c2410c"/>
+      <path d="M100 14 V6 H300 V14" fill="none" stroke="#475569" stroke-width="2"/>
+      <text x="105" y="125">Zn²⁺ (anode)</text><text x="272" y="125">Cu²⁺ (cathode)</text>
+    </svg>
+    <div class="slider-row"><label><span>[Zn²⁺]</span><span id="zv">1.0 M</span></label><input type="range" id="zs" min="-3" max="0.3" step="0.05" value="0"></div>
+    <div class="slider-row"><label><span>[Cu²⁺]</span><span id="cv">1.0 M</span></label><input type="range" id="cs" min="-3" max="0.3" step="0.05" value="0"></div>
+    <div class="gauge" aria-hidden="true"><i id="gf"></i></div>
+    <div class="grid">
+      <div class="read"><b id="rE">1.100 V</b><span>Ecell</span></div>
+      <div class="read"><b id="rQ">1</b><span>Q = [Zn²⁺]/[Cu²⁺]</span></div>
+      <div class="read"><b id="rG">−212.3</b><span>ΔG (kJ mol⁻¹)</span></div>
+    </div>
+    <div class="fb" id="labmsg"></div>
+  </div>
+  <div class="card"><b>🎯 Challenge:</b> make Ecell <b>greater than 1.15 V</b>. Which ion should be dilute, and which concentrated? Use the Nernst equation to explain why.
+    <div id="chal" style="margin-top:6px;color:var(--muted)">Not completed yet.</div></div>
+  <div class="card"><b>Think:</b> with both concentrations equal, Q = 1, log Q = 0 and Ecell = E°. As the cell discharges, [Zn²⁺] rises and [Cu²⁺] falls. Try moving the sliders that way and watch the voltage drop.</div>
+</section>
+
+<!-- QUIZ -->
+<section id="quiz" class="panel"><div id="quizbox"></div></section>
+
+<!-- GAME -->
+<section id="game" class="panel"><div id="gamebox"></div></section>
+
+</div></main>
+<footer>Prototype for classroom use. Questions were drafted with AI assistance; teachers should verify all content against the NCERT textbook before use.</footer>
+<div id="toast"></div>
+
+<script>
+(function(){
+var $=function(s){return document.querySelector(s)};
+var KEY='chemquest12-electro';
+var S={xp:0,badges:{},bestQuiz:0,bestGame:0};
+try{var raw=localStorage.getItem(KEY);if(raw){S=Object.assign(S,JSON.parse(raw));}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+var toastT;
+function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('show')},2600);}
+var BADGES=[
+ {id:'first',icon:'🌱',name:'First Steps: finish a quiz'},
+ {id:'perfect',icon:'🏆',name:'Perfect Score: 100% in the quiz'},
+ {id:'lab',icon:'🔬',name:'Lab Explorer: complete the Nernst challenge'},
+ {id:'builder',icon:'🔋',name:'Cell Builder Pro: score 16+ in the game'}
+];
+function award(id){if(S.badges[id])return;S.badges[id]=true;save();renderTop();var b=BADGES.filter(function(x){return x.id===id})[0];toast('Badge unlocked: '+b.icon+' '+b.name.split(':')[0]);}
+function addXP(n){S.xp+=n;save();renderTop();}
+function renderTop(){
+  $('#xp').textContent=S.xp+' XP';
+  $('#lvl').textContent='Level '+(Math.floor(S.xp/100)+1);
+  $('#badges').innerHTML=BADGES.map(function(b){return '<span class="badge '+(S.badges[b.id]?'on':'')+'" title="'+b.name+'">'+b.icon+'</span>'}).join(' ');
+}
+renderTop();
+
+/* tabs */
+var tabs=document.querySelectorAll('nav button');
+tabs.forEach(function(b){b.addEventListener('click',function(){
+  tabs.forEach(function(x){x.classList.remove('active')});b.classList.add('active');
+  document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('active')});
+  $('#'+b.dataset.tab).classList.add('active');
+});});
+
+/* LAB */
+var challengeDone=false;
+function lab(){
+  var x=parseFloat($('#zs').value),y=parseFloat($('#cs').value);
+  var zn=Math.pow(10,x),cu=Math.pow(10,y);
+  var logQ=x-y;
+  var E=1.10-(0.059/2)*logQ;
+  var G=-2*96500*E/1000;
+  $('#zv').textContent=zn.toPrecision(2)+' M';
+  $('#cv').textContent=cu.toPrecision(2)+' M';
+  $('#rE').textContent=E.toFixed(3)+' V';
+  $('#rQ').textContent=Math.pow(10,logQ).toPrecision(2);
+  $('#rG').textContent=G.toFixed(1);
+  $('#gf').style.width=Math.max(0,Math.min(100,(E-0.95)/0.30*100))+'%';
+  $('#bz').setAttribute('fill-opacity',(0.15+0.85*(x+3)/3.3).toFixed(2));
+  $('#bc').setAttribute('fill-opacity',(0.15+0.85*(y+3)/3.3).toFixed(2));
+  var msg;
+  if(Math.abs(logQ)<0.05)msg='Q ≈ 1, so log Q ≈ 0 and Ecell ≈ E° (1.10 V).';
+  else if(logQ<0)msg='Q < 1 (more reactant Cu²⁺ than product Zn²⁺): log Q is negative, so Ecell is higher than E°.';
+  else msg='Q > 1 (more product Zn²⁺ than reactant Cu²⁺): log Q is positive, so Ecell drops below E°.';
+  $('#labmsg').textContent=msg+' ΔG = −nFE = −2 × 96500 × '+E.toFixed(3)+' = '+G.toFixed(1)+' kJ mol⁻¹.';
+  if(E>1.15&&!challengeDone){challengeDone=true;$('#chal').textContent='✅ Completed! Low [Zn²⁺] and high [Cu²⁺] give a small Q, a negative log Q and a higher EMF.';
+    if(!S.badges.lab){addXP(20);award('lab');}}
+}
+$('#zs').addEventListener('input',lab);$('#cs').addEventListener('input',lab);lab();
+if(S.badges.lab){challengeDone=true;$('#chal').textContent='✅ Completed in an earlier session.';}
+
+/* QUIZ */
+var QUIZ=[
+{t:'Galvanic cells',q:'In a galvanic cell, oxidation takes place at the…',o:['Anode, which is the negative electrode','Anode, which is the positive electrode','Cathode, which is the negative electrode','Cathode, which is the positive electrode'],a:0,e:'Oxidation is always at the anode. In a galvanic cell the anode is negative because electrons are released there.'},
+{t:'E°cell',q:'Given E°(Zn²⁺/Zn) = −0.76 V and E°(Cu²⁺/Cu) = +0.34 V, the E°cell of the Daniell cell is…',o:['+1.10 V','+0.42 V','−1.10 V','−0.42 V'],a:0,e:'E°cell = E°cathode − E°anode = 0.34 − (−0.76) = +1.10 V. Zinc has the lower potential, so it is the anode.'},
+{t:'Nernst equation',q:'Zn | Zn²⁺(0.1 M) || Cu²⁺(0.01 M) | Cu has E° = 1.10 V. Using 0.059/n, Ecell is approximately…',o:['1.07 V','1.13 V','1.10 V','1.04 V'],a:0,e:'Q = 0.1/0.01 = 10, so log Q = 1. Ecell = 1.10 − (0.059/2)(1) = 1.10 − 0.0295 ≈ 1.07 V.'},
+{t:'Faraday\'s laws',q:'The charge needed to deposit 1 mole of copper from Cu²⁺ solution is…',o:['2 F = 193000 C','1 F = 96500 C','3 F = 289500 C','0.5 F = 48250 C'],a:0,e:'Cu²⁺ + 2e⁻ → Cu needs 2 mol of electrons, so Q = 2 × 96500 = 193000 C.'},
+{t:'Gibbs energy',q:'For a cell with E°cell = 1.10 V and n = 2, ΔG° (F = 96500 C mol⁻¹) is…',o:['−212.3 kJ mol⁻¹','+212.3 kJ mol⁻¹','−106.2 kJ mol⁻¹','−2.123 kJ mol⁻¹'],a:0,e:'ΔG° = −nFE° = −2 × 96500 × 1.10 = −212300 J = −212.3 kJ mol⁻¹. It is negative because the cell reaction is spontaneous.'},
+{t:'Conductance',q:'The SI-style unit commonly used for molar conductivity (Λm) in NCERT is…',o:['S cm² mol⁻¹','S cm⁻¹','ohm cm','S mol cm⁻²'],a:0,e:'Λm = κ × 1000/M gives S cm² mol⁻¹. (S cm⁻¹ is the unit of conductivity κ.)'},
+{t:'Conductance',q:'On dilution of a strong electrolyte solution, conductivity (κ) and molar conductivity (Λm) change as…',o:['κ decreases, Λm increases','κ increases, Λm decreases','Both increase','Both decrease'],a:0,e:'Fewer ions per unit volume lower κ. Λm rises because ions are farther apart, so inter-ionic attraction falls.'},
+{t:'Kohlrausch law',q:'Λ°m of acetic acid can be calculated using…',o:['Λ°(CH₃COONa) + Λ°(HCl) − Λ°(NaCl)','Λ°(CH₃COONa) + Λ°(NaCl) − Λ°(HCl)','Λ°(HCl) + Λ°(NaCl) − Λ°(CH₃COONa)','Λ°(CH₃COONa) × Λ°(HCl) / Λ°(NaCl)'],a:0,e:'CH₃COOH = CH₃COO⁻ + H⁺. Adding CH₃COONa and HCl gives Na⁺ and Cl⁻ in excess, and subtracting NaCl removes them.'},
+{t:'Electrolysis',q:'During electrolysis of aqueous sodium chloride, the products at the cathode and anode are…',o:['H₂ at cathode, Cl₂ at anode','Na at cathode, Cl₂ at anode','H₂ at cathode, O₂ at anode','Na at cathode, O₂ at anode'],a:0,e:'Water is reduced more easily than Na⁺, giving H₂ at the cathode. Cl⁻ is oxidised at the anode, and NaOH remains in solution.'},
+{t:'Batteries',q:'When a lead storage battery is discharging…',o:['PbSO₄ forms at both electrodes and the density of the electrolyte falls','Pb is deposited at both electrodes','H₂SO₄ is produced and the density rises','Only the anode changes; the cathode stays unchanged'],a:0,e:'Pb + PbO₂ + 2H₂SO₄ → 2PbSO₄ + 2H₂O. Acid is consumed and water is produced, so the density drops.'},
+{t:'Faraday\'s laws',q:'A current of 2 A flows for 965 s through CuSO₄ solution. The mass of Cu deposited is (Cu = 63.5 g mol⁻¹)…',o:['0.635 g','1.27 g','0.3175 g','6.35 g'],a:0,e:'Q = 2 × 965 = 1930 C, which is 1930/96500 = 0.02 mol e⁻. Cu²⁺ needs 2 e⁻ per atom, so 0.01 mol Cu = 0.635 g.'},
+{t:'Corrosion',q:'Which metal is best suited for sacrificial protection of iron (E° Fe²⁺/Fe = −0.44 V)?',o:['Zinc (−0.76 V)','Copper (+0.34 V)','Silver (+0.80 V)','Tin (−0.14 V)'],a:0,e:'The protecting metal must be oxidised more easily than iron, so it needs a lower (more negative) E°. Zinc fits.'},
+{t:'Equilibrium',q:'When a galvanic cell reaches equilibrium…',o:['Ecell = 0 and ΔG = 0','Ecell = E° and ΔG = ΔG°','Ecell = 0 and ΔG is the most negative','Q = 1 and Ecell = E°'],a:0,e:'At equilibrium Q = K, there is no driving force, Ecell = 0 and ΔG = 0. The cell cannot do any more work.'}
+];
+var Q={};
+function startQuiz(){
+  Q={list:shuffle(QUIZ.slice()).slice(0,10),i:0,score:0,wrong:[],done:false};
+  showQ();
+}
+function showQ(){
+  var box=$('#quizbox');
+  if(Q.i>=Q.list.length){return endQuiz();}
+  var cur=Q.list[Q.i];
+  var opts=shuffle(cur.o.map(function(t,k){return{t:t,c:k===cur.a}}));
+  Q.opts=opts;Q.locked=false;
+  box.innerHTML='<div class="card"><div class="meta"><span>Question '+(Q.i+1)+' of '+Q.list.length+' · '+cur.t+'</span><span>Score: '+Q.score+'</span></div>'+
+   '<div class="bar"><i style="width:'+(Q.i/Q.list.length*100)+'%"></i></div>'+
+   '<p style="font-size:1.05rem;margin-top:0"><b>'+cur.q+'</b></p><div id="opts"></div><div id="qfb"></div></div>';
+  var holder=$('#opts');
+  opts.forEach(function(o,k){
+    var b=document.createElement('button');b.className='opt';b.innerHTML=o.t;
+    b.addEventListener('click',function(){answer(k)});holder.appendChild(b);
+  });
+}
+function answer(k){
+  if(Q.locked)return;Q.locked=true;
+  var cur=Q.list[Q.i];var btns=document.querySelectorAll('#opts .opt');
+  var ok=Q.opts[k].c;
+  btns.forEach(function(b,j){b.disabled=true;if(Q.opts[j].c)b.classList.add('right');});
+  if(!ok){btns[k].classList.add('wrong');Q.wrong.push(cur.t);}else{Q.score++;}
+  var last=Q.i===Q.list.length-1;
+  $('#qfb').innerHTML='<div class="fb"><b>'+(ok?'✅ Correct!':'❌ Not quite.')+'</b> '+cur.e+'</div><p><button class="primary" id="nx">'+(last?'See results':'Next question')+'</button></p>';
+  $('#nx').addEventListener('click',function(){Q.i++;showQ();});
+}
+function endQuiz(){
+  var n=Q.list.length,pct=Math.round(Q.score/n*100);
+  var xp=Q.score*10;addXP(xp);
+  award('first');if(Q.score===n)award('perfect');
+  if(Q.score>S.bestQuiz){S.bestQuiz=Q.score;save();}
+  var uniq=Q.wrong.filter(function(v,i,a){return a.indexOf(v)===i});
+  var msg=pct===100?'Perfect! Board-ready on this chapter. 🎉':pct>=70?'Strong work. A little revision will make it perfect.':'Good start. Re-read the topics below, then try again.';
+  $('#quizbox').innerHTML='<div class="card"><h2 style="margin-top:0">Quiz complete</h2><p style="font-size:1.4rem"><b>'+Q.score+' / '+n+'</b> ('+pct+'%) · +'+xp+' XP</p><p>'+msg+'</p>'+
+   (uniq.length?'<div class="fb"><b>Revise these topics:</b> '+uniq.join(', ')+'</div>':'')+
+   '<p>Best score so far: '+S.bestQuiz+' / 10</p><p><button class="primary" id="again">Try again</button></p></div>';
+  $('#again').addEventListener('click',startQuiz);
+}
+startQuiz();
+
+/* GAME */
+var ELEC=[
+ {n:'Mg',e:-2.36},{n:'Al',e:-1.66},{n:'Zn',e:-0.76},{n:'Fe',e:-0.44},
+ {n:'Ni',e:-0.25},{n:'Pb',e:-0.13},{n:'Cu',e:0.34},{n:'Ag',e:0.80}
+];
+function fmt(v){var s=Math.abs(v).toFixed(2);return (v<0?'−':'+')+s+' V';}
+var G={};
+function startGame(){G={r:0,score:0,streak:0,total:10};nextRound();}
+function nextRound(){
+  if(G.r>=G.total)return endGame();
+  var p=shuffle(ELEC.slice()).slice(0,2);
+  G.a=p[0];G.b=p[1];
+  G.anode=G.a.e<G.b.e?G.a:G.b;G.cathode=G.a.e<G.b.e?G.b:G.a;
+  G.emf=Math.round((G.cathode.e-G.anode.e)*100)/100;
+  G.step=1;G.p1=false;
+  var d=[Math.round(Math.abs(G.cathode.e+G.anode.e)*100)/100,Math.round(-G.emf*100)/100,Math.round((G.emf+0.1)*100)/100];
+  var set=[G.emf];d.forEach(function(v){if(set.indexOf(v)<0&&set.length<3)set.push(v)});
+  var fix=0.2;while(set.length<3){var v=Math.round((G.emf+fix)*100)/100;if(set.indexOf(v)<0)set.push(v);fix+=0.1;}
+  G.options=shuffle(set);
+  drawRound();
+}
+function drawRound(){
+  var h='<div class="card"><div class="meta"><span>Round '+(G.r+1)+' of '+G.total+'</span><span>Score '+G.score+' · Streak 🔥 '+G.streak+'</span></div><div class="bar"><i style="width:'+(G.r/G.total*100)+'%"></i></div>';
+  h+='<p style="margin-top:0"><b>Step 1:</b> Build a galvanic cell from these two half-cells. Which one is the <b>anode</b> (oxidation)?</p>';
+  h+='<div id="mt"><button class="metal" data-k="a"><strong>'+G.a.n+'</strong><span>E° ('+G.a.n+'ⁿ⁺/'+G.a.n+') = '+fmt(G.a.e)+'</span></button><button class="metal" data-k="b"><strong>'+G.b.n+'</strong><span>E° ('+G.b.n+'ⁿ⁺/'+G.b.n+') = '+fmt(G.b.e)+'</span></button></div>';
+  h+='<div id="gs2"></div><div id="gfb"></div></div>';
+  $('#gamebox').innerHTML=h;
+  document.querySelectorAll('#mt .metal').forEach(function(b){b.addEventListener('click',function(){pickAnode(b)})});
+}
+function pickAnode(btn){
+  if(G.step!==1)return;G.step=2;
+  var chosen=btn.dataset.k==='a'?G.a:G.b;
+  G.p1=(chosen===G.anode);
+  document.querySelectorAll('#mt .metal').forEach(function(b){
+    b.disabled=true;var m=b.dataset.k==='a'?G.a:G.b;
+    if(m===G.anode)b.classList.add('right');
+  });
+  if(!G.p1)btn.classList.add('wrong');
+  var h='<p><b>Step 2:</b> '+(G.p1?'✅ Yes, '+G.anode.n+' has the lower E°, so it is oxidised. ':'❌ The anode is '+G.anode.n+' because it has the lower E°. ')+'What is <b>E°cell</b> = E°cathode − E°anode?</p>';
+  G.options.forEach(function(v,k){h+='<button class="opt" data-k="'+k+'">'+fmt(v)+'</button>';});
+  $('#gs2').innerHTML=h;
+  document.querySelectorAll('#gs2 .opt').forEach(function(b){b.addEventListener('click',function(){pickEmf(b)})});
+}
+function pickEmf(btn){
+  if(G.step!==2)return;G.step=3;
+  var v=G.options[parseInt(btn.dataset.k,10)];var ok=Math.abs(v-G.emf)<0.001;
+  document.querySelectorAll('#gs2 .opt').forEach(function(b,k){b.disabled=true;if(Math.abs(G.options[k]-G.emf)<0.001)b.classList.add('right');});
+  if(!ok)btn.classList.add('wrong');
+  var pts=(G.p1?1:0)+(ok?1:0);G.score+=pts;
+  if(pts===2){G.streak++;}else{G.streak=0;}
+  var exp=G.cathode.n+' (cathode) − '+G.anode.n+' (anode): '+fmt(G.cathode.e)+' − ('+fmt(G.anode.e)+') = '+fmt(G.emf)+'.';
+  $('#gfb').innerHTML='<div class="fb">'+(ok?'✅ ':'❌ ')+exp+' Cell notation: '+G.anode.n+' | '+G.anode.n+'ⁿ⁺ || '+G.cathode.n+'ⁿ⁺ | '+G.cathode.n+'</div><p><button class="primary" id="gnx">'+(G.r===G.total-1?'Finish':'Next round')+'</button></p>';
+  $('#gnx').addEventListener('click',function(){G.r++;nextRound();});
+}
+function endGame(){
+  var max=G.total*2;var xp=G.score*5;addXP(xp);
+  if(G.score>S.bestGame){S.bestGame=G.score;save();}
+  if(G.score>=16)award('builder');
+  $('#gamebox').innerHTML='<div class="card"><h2 style="margin-top:0">Game over</h2><p style="font-size:1.4rem"><b>'+G.score+' / '+max+'</b> · +'+xp+' XP</p><p>Best: '+S.bestGame+' / '+max+'. Score 16 or more to unlock the Cell Builder Pro badge.</p><p><button class="primary" id="gagain">Play again</button></p></div>';
+  $('#gagain').addEventListener('click',startGame);
+}
+startGame();
+})();
+</script>
+</body>
+</html>
